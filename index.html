@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEIKENSON - Sin Nome | CD Virtual</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body {
+    background: radial-gradient(circle at top, #2c140b 0%, #0b0c10 70%, #050507 100%);
+    color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 25px 16px; overflow-x: hidden;
+  }
+  .band-name {
+    font-size: 0.95rem; letter-spacing: 5px; text-transform: uppercase;
+    color: #ff6b1a; font-weight: 800; margin-bottom: 2px;
+    text-shadow: 0 0 12px rgba(255, 107, 26, 0.5);
+  }
+  h1 {
+    font-size: 2rem; margin-bottom: 10px; text-align: center;
+    letter-spacing: 2px; text-transform: uppercase; color: #fff;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+  }
+  .tagline {
+    font-size: 0.85rem; color: #ff9e44; letter-spacing: 1px;
+    margin-bottom: 12px; font-weight: 600; text-align: center;
+  }
+  .historia {
+    font-size: 0.86rem; color: #cbd5e1; margin-bottom: 26px; text-align: center;
+    max-width: 540px; line-height: 1.55; font-style: italic;
+    background: rgba(255, 107, 26, 0.07); padding: 12px 18px; border-radius: 10px;
+    border-left: 3px solid #ff6b1a; border-right: 3px solid #ff6b1a;
+  }
+  .stage {
+    position: relative; width: 310px; height: 310px; margin: 5px auto 25px;
+    perspective: 1400px; cursor: pointer;
+  }
+  .disc {
+    position: absolute; top: 8px; left: 8px; width: 294px; height: 294px;
+    border-radius: 50%; background: #000 url('etiqueta.png') center/103% no-repeat;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.9), 0 0 20px rgba(255, 107, 26, 0.25);
+    transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .stage.open .disc { transform: translateX(85px); }
+  @keyframes spin { 100% { transform: translateX(85px) rotate(360deg); } }
+  .stage.open.playing .disc { animation: spin 7s linear infinite; }
+  .jewel-case {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d; transition: transform 0.8s ease;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.85); border-radius: 4px;
+  }
+  .stage.open .jewel-case { transform: translateX(-60px); }
+  .inside-tray {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle, #1a1d24 30%, #090a0d 100%);
+    border-radius: 4px; border: 2px solid rgba(255, 107, 26, 0.3);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .inside-tray::after {
+    content: ''; width: 44px; height: 44px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.15); background: #050507;
+  }
+  .front-cover {
+    position: absolute; inset: 0; background: #111 url('portada.png') center/cover no-repeat;
+    border-radius: 4px; transform-origin: left center;
+    transition: transform 0.85s ease; border: 2px solid rgba(255, 140, 50, 0.4);
+    backface-visibility: hidden;
+  }
+  .front-cover::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 14px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.28), rgba(0,0,0,0.5));
+  }
+  .stage.open .front-cover { transform: rotateY(-158deg); }
+  .actions-bar {
+    display: flex; gap: 12px; align-items: center; justify-content: center;
+    margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .hint { font-size: 0.8rem; color: #94a3b8; }
+  .back-btn {
+    background: rgba(255, 107, 26, 0.15); border: 1px solid rgba(255, 107, 26, 0.5);
+    color: #ff9e44; padding: 6px 14px; border-radius: 20px; font-size: 0.8rem;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .back-btn:hover { background: #ff6b1a; color: #000; font-weight: bold; }
+  .player {
+    background: rgba(18, 20, 26, 0.88); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 107, 26, 0.25); border-radius: 16px;
+    padding: 20px; width: 100%; max-width: 450px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+  }
+  .now-playing {
+    text-align: center; font-weight: 700; margin-bottom: 14px;
+    color: #ff8c32; min-height: 24px; letter-spacing: 0.5px;
+  }
+  .controls { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; }
+  button.ctrl {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1);
+    color: #fff; padding: 10px 18px; border-radius: 25px; cursor: pointer;
+    font-size: 0.92rem; transition: all 0.2s;
+  }
+  button.ctrl:hover { background: rgba(255, 107, 26, 0.25); border-color: #ff6b1a; }
+  button.play-btn {
+    background: linear-gradient(135deg, #ff6b1a, #d93800);
+    color: #fff; font-weight: bold; border: none;
+    box-shadow: 0 4px 15px rgba(255, 107, 26, 0.4);
+  }
+  button.play-btn:hover { filter: brightness(1.12); }
+  .tracklist { list-style: none; max-height: 290px; overflow-y: auto; }
+  .tracklist li {
+    padding: 10px 14px; border-radius: 8px; cursor: pointer;
+    display: flex; justify-content: space-between; font-size: 0.92rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.15s;
+  }
+  .tracklist li:hover { background: rgba(255, 107, 26, 0.12); }
+  .tracklist li.active {
+    background: linear-gradient(90deg, rgba(255, 107, 26, 0.28), rgba(217, 56, 0, 0.1));
+    color: #ff9e44; font-weight: bold; border-left: 3px solid #ff6b1a;
+  }
+  .tracklist li.bonus { font-style: italic; color: #cbd5e1; }
+  .modal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9);
+    z-index: 100; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal.show { display: flex; }
+  .modal-content { position: relative; max-width: 820px; width: 100%; text-align: center; }
+  .modal-content img {
+    width: 100%; height: auto; border-radius: 8px;
+    border: 2px solid #ff6b1a; box-shadow: 0 0 35px rgba(255, 107, 26, 0.4);
+  }
+  .close-modal {
+    margin-top: 14px; background: #ff6b1a; color: #000; font-weight: bold;
+    border: none; padding: 8px 22px; border-radius: 20px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="band-name">SEIKENSON</div>
+  <h1>Sin Nome</h1>
+  <div class="tagline">Rock con raíces galegas, alma atlántica</div>
+  <p class="historia">«La historia de un niño que perdió a su padre con 6 años y a los 15 se embarcó en un pesquero para iniciar su vida en el mar. Empezó perdido y sin rumbo fijo, pero con el tiempo se hizo un hombre hasta conocer a quien sería su mujer.»</p>
+  <div class="stage" id="stage" onclick="toggleCase()">
+    <div class="disc" id="disc"></div>
+    <div class="jewel-case"><div class="inside-tray"></div><div class="front-cover"></div></div>
+  </div>
+  <div class="actions-bar">
+    <span class="hint" id="hint">Toca el estuche para abrir el CD</span>
+    <button class="back-btn" onclick="openModal()">Ver contraportada completa</button>
+  </div>
+  <div class="player">
+    <div class="now-playing" id="nowPlaying">Selecciona una canción</div>
+    <div class="controls">
+      <button class="ctrl" onclick="prevTrack()">⏮ Anterior</button>
+      <button class="ctrl play-btn" id="playBtn" onclick="togglePlay()">▶ Reproducir</button>
+      <button class="ctrl" onclick="nextTrack()">Siguiente ⏭</button>
+    </div>
+    <ul class="tracklist" id="tracklist"></ul>
+  </div>
+  <div class="modal" id="backModal" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <img src="contraportada.png" alt="Contraportada Sin Nome"><br>
+      <button class="close-modal" onclick="closeModal()">Cerrar contraportada</button>
+    </div>
+  </div>
+  <audio id="audio"></audio>
+<script>
+  const tracks = [
+    { title: "01. Sin Nome", file: "1.mp3" },
+    { title: "02. 43", file: "2.mp3" },
+    { title: "03. El eco de la rabia", file: "3.mp3" },
+    { title: "04. Distancia que arde", file: "4.mp3" },
+    { title: "05. Verbas", file: "5.mp3" },
+    { title: "06. De noite", file: "6.mp3" },
+    { title: "07. Epidemia", file: "7.mp3" },
+    { title: "08. Pantallas", file: "8.mp3" },
+    { title: "09. Amigos", file: "9.mp3" },
+    { title: "Bonus Track — Sin Nome (Cover)", file: "10.mp3", bonus: true }
+  ];
+  let currentIndex = 0, isOpen = false;
+  const audio = document.getElementById('audio'), stage = document.getElementById('stage'), playBtn = document.getElementById('playBtn'), nowPlaying = document.getElementById('nowPlaying'), tracklistEl = document.getElementById('tracklist'), hint = document.getElementById('hint'), backModal = document.getElementById('backModal');
+  tracks.forEach((t, i) => { const li = document.createElement('li'); li.textContent = t.title; if (t.bonus) li.classList.add('bonus'); li.onclick = () => loadAndPlay(i); tracklistEl.appendChild(li); });
+  function toggleCase() { isOpen = !isOpen; stage.classList.toggle('open', isOpen); hint.textContent = isOpen ? "Toca el estuche para cerrarlo" : "Toca el estuche para abrir el CD"; }
+  function openModal() { backModal.classList.add('show'); }
+  function closeModal() { backModal.classList.remove('show'); }
+  function loadAndPlay(i) { currentIndex = i; if (!isOpen) toggleCase(); audio.src = tracks[i].file; audio.play(); updateUI(); }
+  function togglePlay() { if (!audio.src) { loadAndPlay(0); return; } audio.paused ? (!isOpen && toggleCase(), audio.play()) : audio.pause(); updateUI(); }
+  function prevTrack() { loadAndPlay((currentIndex - 1 + tracks.length) % tracks.length); }
+  function nextTrack() { loadAndPlay((currentIndex + 1) % tracks.length); }
+  function updateUI() { const p = !audio.paused; stage.classList.toggle('playing', p); playBtn.textContent = p ? "⏸ Pausar" : "▶ Reproducir"; nowPlaying.textContent = tracks[currentIndex].title; document.querySelectorAll('.tracklist li').forEach((li, i) => li.classList.toggle('active', i === currentIndex)); }
+  audio.addEventListener('play', updateUI); audio.addEventListener('pause', updateUI); audio.addEventListener('ended', nextTrack);
+</script>
+</body>
+</html>
